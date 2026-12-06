@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wulwul's Quest Log • Companion Quest Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Cinzel"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gacha: {
+              bg: '#0b0f19',
+              surface: '#131b2e',
+              cyan: '#38bdf8',
+              gold: '#f5c84c',
+              rose: '#fb7185',
+              emerald: '#34d399',
+            }
+          },
+          boxShadow: {
+            'gacha-card': '0 16px 38px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.09)',
+            'ssr-glow': '0 0 30px rgba(245, 200, 76, 0.28)',
+            'cyan-glow': '0 0 24px rgba(56, 189, 248, 0.25)',
+            'rose-glow': '0 0 26px rgba(251, 113, 133, 0.26)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(251, 113, 133, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(245, 200, 76, 0.12) 0%, transparent 50%),
+        radial-gradient(1px 1px at 22% 28%, rgba(255,255,255,0.28) 50%, transparent 100%),
+        radial-gradient(1px 1px at 78% 42%, rgba(255,255,255,0.25) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 44% 66%, rgba(245,200,76,0.35) 50%, transparent 100%),
+        radial-gradient(1px 1px at 84% 76%, rgba(56,189,248,0.35) 50%, transparent 100%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Frosted Glassmorphism Gacha Card */
+    .gacha-panel {
+      background: linear-gradient(155deg, rgba(24, 34, 58, 0.85) 0%, rgba(13, 19, 34, 0.94) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      position: relative;
+    }
+
+    /* Corner Tech Brackets */
+    .gacha-corner::before,
+    .gacha-corner::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    .gacha-corner::before {
+      top: 0;
+      left: 0;
+      border-top: 2px solid rgba(56, 189, 248, 0.75);
+      border-left: 2px solid rgba(56, 189, 248, 0.75);
+      border-top-left-radius: 1rem;
+    }
+    .gacha-corner::after {
+      bottom: 0;
+      right: 0;
+      border-bottom: 2px solid rgba(245, 200, 76, 0.75);
+      border-right: 2px solid rgba(245, 200, 76, 0.75);
+      border-bottom-right-radius: 1rem;
+    }
+
+    /* SSR Metallic Gradient Badge */
+    .ssr-badge {
+      background: linear-gradient(135deg, #FEF08A 0%, #f5c84c 48%, #fb7185 100%);
+      color: #0b0f19;
+    }
+
+    /* Quest Completed Stamp Animation */
+    @keyframes gachaStamp {
+      0% {
+        transform: scale(2.3) rotate(-14deg);
+        opacity: 0;
+      }
+      65% {
+        transform: scale(0.92) rotate(-6deg);
+        opacity: 1;
+      }
+      85% {
+        transform: scale(1.04) rotate(-8deg);
+      }
+      100% {
+        transform: scale(1) rotate(-7deg);
+        opacity: 1;
+      }
+    }
+    .animate-gacha-stamp {
+      animation: gachaStamp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Shimmering Light Sweep on Primary Buttons */
+    @keyframes sweep {
+      0% { transform: translateX(-130%) skewX(-20deg); }
+      45% { transform: translateX(230%) skewX(-20deg); }
+      100% { transform: translateX(230%) skewX(-20deg); }
+    }
+    .shine-effect {
+      position: relative;
+      overflow: hidden;
+    }
+    .shine-effect::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      animation: sweep 3.4s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    /* Fullscreen Gacha Pull Light Rays */
+    @keyframes spinRays {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .gacha-rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(245, 200, 76, 0.2) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      animation: spinRays 18s linear infinite;
+    }
+
+    /* Gacha Card Reveal Flip & Pop-In */
+    @keyframes revealFlipPop {
+      0% {
+        transform: perspective(900px) rotateY(-75deg) scale(0.72) translateY(20px);
+        opacity: 0;
+      }
+      65% {
+        transform: perspective(900px) rotateY(8deg) scale(1.03) translateY(-4px);
+        opacity: 1;
+      }
+      100% {
+        transform: perspective(900px) rotateY(0deg) scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-reveal-pop {
+      animation: revealFlipPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Playful Shake on Wrong Secret Keyword */
+    @keyframes cuteShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: cuteShake 0.42s ease-in-out;
+    }
+
+    /* Confetti Falling Particles */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-12px) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(102vh) rotate(720deg) scale(0.65);
+        opacity: 0;
+      }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      z-index: 80;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-sky-400/30 selection:text-sky-100 pb-32">
+
+  <!-- Confetti Layer -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header (Clean Player-Only Interface) -->
+  <header class="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0b0f19]/85 backdrop-blur-xl">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 via-rose-400 to-amber-300 p-[1.5px] shadow-cyan-glow">
+          <div class="w-full h-full rounded-[10px] bg-[#0b0f19] flex items-center justify-center text-[#f5c84c]">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 id="header-app-title" class="font-display text-sm sm:text-base font-extrabold text-white tracking-wider uppercase leading-tight">
+            Wulwul's Quest Log
+          </h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[10px] font-mono tracking-wider text-sky-400 font-semibold">Companion Quest Board • Season 1</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Mute/Unmute Toggle -->
+      <button id="btn-sound" type="button" title="Suara Efek Gacha" aria-label="Toggle Suara Efek"
+        class="p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-sky-300 transition active:scale-95 cursor-pointer flex items-center gap-1.5">
+        <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+        </svg>
+        <span id="sound-label" class="font-mono text-[11px] font-semibold text-slate-300 hidden sm:inline">SFX On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 100% MAX AFFECTION CELEBRATION BANNER -->
+    <section id="level-up-banner" class="hidden rounded-2xl p-5 bg-gradient-to-r from-amber-400/15 via-rose-400/15 to-sky-400/15 border border-[#f5c84c]/50 shadow-ssr-glow text-center space-y-2 transition-all">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ssr-badge font-mono text-[11px] font-extrabold tracking-wider uppercase shadow">
+        ★★★★★ MAX AFFECTION REACHED ★★★★★
+      </div>
+      <h2 class="font-display text-lg sm:text-xl font-bold text-white">
+        Yeay! <span id="celebration-name" class="text-[#f5c84c]">Wulwul</span> Resmi Jadi <span class="text-rose-300">Sweet Promise Keeper</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-200/95 max-w-md mx-auto leading-relaxed">
+        Semua janji spesial kita sudah di-ACC Guild Master dan seluruh hadiahnya resmi terbuka. Makasih banyak ya udah nepatin semuanya! 💖
+      </p>
+    </section>
+
+    <!-- PLAYER PROFILE CARD -->
+    <section class="gacha-panel gacha-corner rounded-2xl p-5 shadow-gacha-card">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+        <div class="flex items-center gap-3.5">
+          <!-- Interactive Circular SSR Chibi Cat Avatar Frame -->
+          <div class="relative shrink-0 flex flex-col items-center">
+            <label for="avatar-upload-input" title="Ketuk untuk ganti foto profil kucing"
+              class="group relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#f5c84c] via-sky-400 to-rose-400 shadow-ssr-glow cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 block">
+              <div class="w-full h-full rounded-full bg-[#090d18] overflow-hidden relative flex items-center justify-center">
+                <!-- Default Bespoke Anime/Chibi Gacha Cat Adventurer SVG -->
+                <div id="default-cat-avatar" class="w-full h-full flex items-center justify-center">
+                  <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Chibi Cat Adventurer Avatar">
+                    <defs>
+                      <radialGradient id="catBgGrad" cx="50%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#1e2b4d" />
+                        <stop offset="55%" stop-color="#11182c" />
+                        <stop offset="100%" stop-color="#070a14" />
+                      </radialGradient>
+                      <linearGradient id="catFurGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="70%" stop-color="#fff8ee" />
+                        <stop offset="100%" stop-color="#f3e5d0" />
+                      </linearGradient>
+                      <linearGradient id="catCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="50%" stop-color="#f5c84c" />
+                        <stop offset="100%" stop-color="#d97706" />
+                      </linearGradient>
+                      <linearGradient id="catScarfGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#fb7185" />
+                        <stop offset="50%" stop-color="#f43f5e" />
+                        <stop offset="100%" stop-color="#fda4af" />
+                      </linearGradient>
+                      <linearGradient id="catEyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0284c7" />
+                        <stop offset="55%" stop-color="#38bdf8" />
+                        <stop offset="100%" stop-color="#fde047" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Midnight Starry Backdrop -->
+                    <circle cx="60" cy="60" r="60" fill="url(#catBgGrad)" />
+                    <circle cx="60" cy="62" r="46" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 3" />
+
+                    <!-- Background Sparkles & Stars -->
+                    <path d="M22 26 L23.5 30 L27.5 31.5 L23.5 33 L22 37 L20.5 33 L16.5 31.5 L20.5 30 Z" fill="#fef08a" opacity="0.9" />
+                    <path d="M98 28 L99.2 31.2 L102.5 32.4 L99.2 33.6 L98 36.8 L96.8 33.6 L93.5 32.4 L96.8 31.2 Z" fill="#7dd3fc" opacity="0.9" />
+                    <circle cx="28" cy="48" r="1.5" fill="#fda4af" opacity="0.85" />
+                    <circle cx="94" cy="52" r="1.6" fill="#fde047" opacity="0.85" />
+                    <circle cx="18" cy="70" r="1.2" fill="#ffffff" opacity="0.6" />
+                    <circle cx="102" cy="72" r="1.2" fill="#38bdf8" opacity="0.7" />
+
+                    <!-- Fluffy Chibi Body Shoulders -->
+                    <path d="M34 114 C34 94, 44 86, 60 86 C76 86, 86 94, 86 114 Z" fill="url(#catFurGrad)" />
+
+                    <!-- Left & Right Cat Ears -->
+                    <path d="M27 56 L22 24 L48 39 Z" fill="url(#catFurGrad)" stroke="#ead7be" stroke-width="1.2" stroke-linejoin="round" />
+                    <path d="M30 51 L26 30 L43 40 Z" fill="#fda4af" opacity="0.75" />
+                    <path d="M93 56 L98 24 L72 39 Z" fill="url(#catFurGrad)" stroke="#ead7be" stroke-width="1.2" stroke-linejoin="round" />
+                    <path d="M90 51 L94 30 L77 40 Z" fill="#fda4af" opacity="0.75" />
+
+                    <!-- Chibi Fluffy Head -->
+                    <ellipse cx="60" cy="63" rx="34" ry="29" fill="url(#catFurGrad)" />
+                    <!-- Cheek Fluff Tufts -->
+                    <path d="M26 63 L21 66 L27 69 L23 73 L30 74" fill="url(#catFurGrad)" />
+                    <path d="M94 63 L99 66 L93 69 L97 73 L90 74" fill="url(#catFurGrad)" />
+                    <!-- Forehead Cream Fur Tuft -->
+                    <path d="M54 35 Q60 42 66 35 Q62 44 60 45 Q58 44 54 35 Z" fill="#f5e1c3" />
+
+                    <!-- Tiny Golden Adventurer Crown -->
+                    <g transform="translate(60, 29) rotate(-4)">
+                      <path d="M-12 6 L-14 -6 L-6 0 L0 -9 L6 0 L14 -6 L12 6 Z" fill="url(#catCrownGrad)" stroke="#fef08a" stroke-width="0.9" stroke-linejoin="round" />
+                      <rect x="-12" y="5" width="24" height="3.5" rx="1.5" fill="#d97706" />
+                      <circle cx="0" cy="1.5" r="1.8" fill="#38bdf8" />
+                      <circle cx="-7.5" cy="2.5" r="1.2" fill="#fb7185" />
+                      <circle cx="7.5" cy="2.5" r="1.2" fill="#fb7185" />
+                    </g>
+
+                    <!-- Big Sparkling Cyan-Gold Anime Eyes -->
+                    <g transform="translate(45, 62)">
+                      <ellipse cx="0" cy="0" rx="7.6" ry="8.8" fill="#0f172a" />
+                      <ellipse cx="0" cy="0.6" rx="6.4" ry="7.4" fill="url(#catEyeGrad)" />
+                      <ellipse cx="0" cy="-0.5" rx="3.4" ry="4.4" fill="#090d18" />
+                      <circle cx="-2.4" cy="-3.2" r="2.5" fill="#ffffff" />
+                      <circle cx="2.5" cy="2.6" r="1.3" fill="#ffffff" opacity="0.95" />
+                      <circle cx="-2.6" cy="2.2" r="0.8" fill="#fef08a" />
+                      <path d="M-8.5 -2.5 Q0 -11 8.5 -2.5" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+                    </g>
+
+                    <g transform="translate(75, 62)">
+                      <ellipse cx="0" cy="0" rx="7.6" ry="8.8" fill="#0f172a" />
+                      <ellipse cx="0" cy="0.6" rx="6.4" ry="7.4" fill="url(#catEyeGrad)" />
+                      <ellipse cx="0" cy="-0.5" rx="3.4" ry="4.4" fill="#090d18" />
+                      <circle cx="-2.4" cy="-3.2" r="2.5" fill="#ffffff" />
+                      <circle cx="2.5" cy="2.6" r="1.3" fill="#ffffff" opacity="0.95" />
+                      <circle cx="-2.6" cy="2.2" r="0.8" fill="#fef08a" />
+                      <path d="M-8.5 -2.5 Q0 -11 8.5 -2.5" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Soft Pink Kawaii Cheek Blush -->
+                    <ellipse cx="35" cy="72" rx="5.2" ry="2.8" fill="#fb7185" opacity="0.45" />
+                    <ellipse cx="85" cy="72" rx="5.2" ry="2.8" fill="#fb7185" opacity="0.45" />
+                    <line x1="33" y1="71" x2="34.5" y2="73" stroke="#f43f5e" stroke-width="0.9" stroke-linecap="round" opacity="0.7" />
+                    <line x1="36" y1="71" x2="37.5" y2="73" stroke="#f43f5e" stroke-width="0.9" stroke-linecap="round" opacity="0.7" />
+                    <line x1="83" y1="71" x2="84.5" y2="73" stroke="#f43f5e" stroke-width="0.9" stroke-linecap="round" opacity="0.7" />
+                    <line x1="86" y1="71" x2="87.5" y2="73" stroke="#f43f5e" stroke-width="0.9" stroke-linecap="round" opacity="0.7" />
+
+                    <!-- Tiny Pink Nose & Happy :3 Cat Mouth -->
+                    <path d="M58 69.5 L62 69.5 L60 71.8 Z" fill="#fb7185" />
+                    <path d="M54.5 73.5 Q57.2 76.5 60 73.2 Q62.8 76.5 65.5 73.5" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" />
+
+                    <!-- Rose-Gold Adventurer Scarf & Golden Bell Charm -->
+                    <path d="M35 86 Q60 95 85 86 L88 95 Q60 104 32 95 Z" fill="url(#catScarfGrad)" />
+                    <path d="M68 94 L76 113 L65 114 L61 96 Z" fill="#f43f5e" />
+                    <path d="M63 95 L68 115 L58 115 L57 96 Z" fill="#fb7185" />
+                    <!-- Golden Guild Bell -->
+                    <circle cx="60" cy="95" r="4.8" fill="url(#catCrownGrad)" stroke="#fef08a" stroke-width="0.8" />
+                    <circle cx="60" cy="96.5" r="1.1" fill="#78350f" />
+                  </svg>
+                </div>
+
+                <!-- Custom Uploaded Cat Photo Preview -->
+                <img id="custom-cat-avatar-img" src="" alt="Foto Profil Kucing Wulwul" class="hidden w-full h-full object-cover" />
+
+                <!-- Subtle Hover Overlay -->
+                <div class="absolute inset-0 bg-slate-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <span class="text-[9px] font-mono font-bold text-white uppercase tracking-wider bg-slate-900/85 px-1.5 py-0.5 rounded-full border border-white/20">
+                    Ganti
+                  </span>
+                </div>
+              </div>
+
+              <!-- Subtle Camera / Edit Badge in Bottom-Left Corner -->
+              <span class="absolute -bottom-0.5 -left-0.5 w-6 h-6 rounded-full bg-[#131b2e] border border-sky-400/70 text-sky-300 flex items-center justify-center shadow-md group-hover:bg-sky-400 group-hover:text-slate-950 transition-colors"
+                aria-hidden="true">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+              </span>
+
+              <!-- Level Pill Badge in Bottom-Right Corner -->
+              <span id="profile-level-pill" class="absolute -bottom-1 -right-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#f5c84c] to-amber-500 text-slate-950 font-mono text-[10px] font-extrabold shadow">
+                LV. 1
+              </span>
+            </label>
+
+            <!-- Hidden Gallery File Input for Custom Cat Avatar -->
+            <input id="avatar-upload-input" type="file" accept="image/*" class="hidden" />
+
+            <!-- Tiny Revert Option (Shown Only When Custom Photo is Active) -->
+            <button id="btn-revert-avatar" type="button"
+              class="hidden mt-2 text-[10px] font-medium text-sky-300/90 hover:text-[#f5c84c] underline underline-offset-2 transition cursor-pointer">
+              Kembali ke Avatar Chibi
+            </button>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-sky-400/15 border border-sky-400/30 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-300">
+                Special Adventurer
+              </span>
+              <span class="text-[11px] text-slate-400 font-mono">UID #WUL-01</span>
+            </div>
+            <h2 id="display-partner-name" class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide mt-0.5">
+              Wulwul
+            </h2>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <span class="text-xs text-slate-400">Rank:</span>
+              <span id="display-partner-title" class="text-xs font-semibold text-rose-300 bg-rose-400/10 border border-rose-400/25 px-2.5 py-0.5 rounded-full">
+                Co-Op Partner
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quest Completion Stat Pill -->
+        <div class="flex sm:flex-col items-center sm:items-end justify-between bg-[#080b13]/75 border border-white/[0.08] rounded-xl px-4 py-2.5">
+          <span class="text-[11px] font-medium text-slate-400">SSR Quest Cleared</span>
+          <div class="font-mono text-lg sm:text-xl font-bold text-white">
+            <span id="stat-cleared" class="text-[#f5c84c]">0</span>
+            <span class="text-slate-500 text-sm">/</span>
+            <span id="stat-total" class="text-slate-300 text-base">2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Companion XP Progress Bar -->
+      <div class="mt-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            Companion XP Progress
+          </span>
+          <div class="font-mono font-bold">
+            <span id="stat-xp" class="text-sky-300">0</span>
+            <span class="text-slate-500">/</span>
+            <span id="stat-max-xp" class="text-slate-400">1000</span>
+            <span class="text-[#f5c84c] ml-1">(<span id="stat-percent">0</span>%)</span>
+          </div>
+        </div>
+
+        <div class="w-full h-3 bg-[#080b13]/90 rounded-full p-0.5 border border-white/[0.08] overflow-hidden">
+          <div id="xp-progress-bar"
+            class="h-full rounded-full bg-gradient-to-r from-sky-400 via-rose-400 to-[#f5c84c] transition-all duration-700 ease-out"
+            style="width: 0%;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Warm Opening Welcome Banner -->
+      <div class="mt-4 rounded-xl bg-gradient-to-r from-sky-500/[0.08] via-rose-500/[0.06] to-amber-500/[0.08] border border-white/[0.09] px-3.5 py-3 flex items-start gap-3">
+        <span class="text-lg shrink-0 mt-0.5">💌</span>
+        <p id="status-note-text" class="text-xs sm:text-[13px] text-slate-200/95 leading-relaxed">
+          Hai <strong class="text-sky-300">Wulwul</strong>! Ada <strong class="text-[#f5c84c]">2 SSR Quest spesial</strong> dengan hadiah spesial yang sudah siap kamu klaim. Selesaikan syaratnya lalu minta <strong>Kata Rahasia ACC</strong> dari Guild Master ya ✨
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION HEADING -->
+    <div class="flex items-center justify-between px-1 pt-1">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#f5c84c] to-rose-400"></span>
+        <h3 class="font-display text-base sm:text-lg font-bold text-white tracking-wide">Special Co-Op Quests</h3>
+      </div>
+      <span class="font-mono text-[11px] font-semibold text-[#f5c84c]/90">★★★★★ SSR Banner</span>
+    </div>
+
+    <!-- QUEST CARDS LIST -->
+    <section id="quest-list" class="space-y-4">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+    <!-- Discreet Footer with Reset Link & Hidden 5-Tap Guild Master Setup Trigger -->
+    <footer class="pt-4 pb-2 text-center space-y-1.5">
+      <p id="footer-secret-trigger" class="text-[11px] text-slate-500 select-none cursor-default">
+        Progres tersimpan otomatis di perangkat ini • Co-Op Guild System
+      </p>
+      <div>
+        <button id="btn-reset-progress" type="button"
+          class="text-[11px] text-slate-500 hover:text-rose-300 underline underline-offset-4 transition cursor-pointer">
+          Reset Progres
+        </button>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- STICKY BOTTOM ACTION BAR: WHATSAPP REPORT -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-[#0b0f19] via-[#0b0f19]/95 to-transparent pt-6 pb-4 px-4">
+    <div class="max-w-2xl mx-auto">
+      <button id="btn-send-wa" type="button"
+        class="shine-effect w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 hover:brightness-105 text-slate-950 font-sans font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2.5 transition transform active:scale-[0.99] cursor-pointer">
+        <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+          <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+        </svg>
+        <span>Kirim Laporan Quest ke WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GUILD MASTER VERIFICATION MODAL (PER-QUEST SHA-256 SECRET KEYWORD) -->
+  <div id="verify-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#060911]/85 backdrop-blur-lg">
+    <div id="verify-modal-card" class="w-full max-w-md rounded-3xl p-6 bg-gradient-to-b from-[#172138] to-[#0e1424] border border-sky-400/40 shadow-cyan-glow space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-400/15 border border-sky-400/35 flex items-center justify-center text-xl shrink-0">
+            🛡️
+          </div>
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-sky-300 font-bold block">
+              Guild Master Verification
+            </span>
+            <h3 id="verify-quest-title" class="font-display text-base sm:text-lg font-bold text-white leading-snug">
+              Misi Traktir Seblak Spesial
+            </h3>
+          </div>
+        </div>
+        <button id="btn-close-verify" type="button" aria-label="Tutup modal"
+          class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="verify-hint-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-[#080b13]/75 border border-white/[0.07] rounded-xl p-3">
+        Masukkan <strong>Kata Rahasia ACC</strong> dari Guild Master untuk mengesahkan misi ini dan membuka hadiah SSR kamu ✨
+      </p>
+
+      <form id="verify-form" class="space-y-3" novalidate>
+        <div>
+          <label for="verify-code-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#f5c84c] mb-1.5">
+            Kata Rahasia Guild Master
+          </label>
+          <input id="verify-code-input" type="text" autocomplete="off" autocapitalize="characters"
+            placeholder="Ketik kata rahasia di sini..."
+            class="w-full px-4 py-3 rounded-xl bg-[#080b13]/90 border border-white/15 focus:border-[#f5c84c] focus:outline-none text-white font-mono text-sm sm:text-base tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal placeholder:font-sans placeholder:text-slate-500 transition" />
+          <p id="verify-error-msg" class="hidden mt-2 text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-400/30 rounded-lg px-3 py-2">
+            Kata rahasia belum tepat, coba tanya Guild Master lagi ya!
+          </p>
+          <p id="verify-unconfigured-hint" class="hidden mt-2 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
+            Catatan Guild Master: Hash SHA-256 untuk quest ini belum diisi di kode. Buka <strong>?setup=1</strong> untuk generate hash-nya.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="submit"
+            class="shine-effect flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#f5c84c] via-amber-400 to-rose-400 text-slate-950 font-sans text-xs sm:text-sm font-extrabold shadow-ssr-glow hover:brightness-105 active:scale-95 transition cursor-pointer">
+            ✦ Verifikasi & Buka Hadiah ✦
+          </button>
+          <button id="btn-ask-code-wa" type="button"
+            class="py-3 px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-sky-300 font-sans text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+            <span>💬 Minta Kode</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN GACHA REWARD REVEAL MODAL -->
+  <div id="gacha-reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#060911]/90 backdrop-blur-xl overflow-hidden">
+    <!-- Rotating Golden Light Rays -->
+    <div class="gacha-rays absolute w-[160vmax] h-[160vmax] pointer-events-none opacity-80"></div>
+
+    <!-- Reveal Card Container -->
+    <div id="gacha-reveal-card" class="relative z-10 w-full max-w-sm rounded-3xl p-6 bg-gradient-to-b from-[#1a243d] via-[#131b2e] to-[#0b0f19] border-2 border-[#f5c84c]/75 shadow-ssr-glow text-center space-y-4">
+      <!-- Verified & Rarity Badges -->
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-bold tracking-wider uppercase">
+          ✓ ACC DISETUJUI GUILD MASTER
+        </div>
+        <div>
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full ssr-badge font-mono text-[11px] font-extrabold tracking-widest uppercase shadow">
+            ★★★★★ SSR REWARD UNLOCKED
+          </span>
+        </div>
+        <p id="reveal-quest-name" class="text-xs font-semibold text-sky-300 pt-0.5">Misi Traktir Seblak Spesial</p>
+      </div>
+
+      <!-- Glowing Reward Emblem -->
+      <div class="relative mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br from-[#f5c84c]/25 via-rose-400/20 to-sky-400/25 border border-[#f5c84c]/55 flex items-center justify-center text-5xl shadow-ssr-glow">
+        <span id="reveal-icon">🎟️</span>
+        <span id="reveal-xp-badge" class="absolute -bottom-2.5 px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950 font-mono text-[11px] font-extrabold shadow">
+          +500 XP
+        </span>
+      </div>
+
+      <!-- Unlocked Reward Details -->
+      <div class="rounded-2xl bg-[#080b13]/85 border border-[#f5c84c]/35 p-4 space-y-1.5">
+        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5c84c] font-bold block">
+          Hadiah Spesial Untuk Wulwul
+        </span>
+        <h3 id="reveal-reward-title" class="font-display text-base sm:text-lg font-bold text-white leading-snug">
+          1x Voucher Pijat 15 Menit
+        </h3>
+        <p id="reveal-reward-subtitle" class="text-[11px] sm:text-xs text-slate-300/90 leading-relaxed pt-0.5">
+          Berlaku kapan saja saat pegal melanda, bebas pilih area bahu atau punggung.
+        </p>
+      </div>
+
+      <p id="reveal-sweet-note" class="text-xs text-slate-300 leading-relaxed">
+        Selamat! Hadiah ini resmi masuk ke inventori kamu dan siap ditukarkan kapan aja 🥰
+      </p>
+
+      <button id="btn-close-reveal" type="button"
+        class="shine-effect w-full py-3 px-5 rounded-xl bg-gradient-to-r from-[#f5c84c] via-amber-400 to-rose-400 text-slate-950 font-sans text-sm font-extrabold shadow-ssr-glow hover:brightness-105 active:scale-95 transition cursor-pointer">
+        ✦ Simpan ke Inventori & Lanjut ✦
+      </button>
+    </div>
+  </div>
+
+  <!-- HIDDEN GUILD MASTER SETUP & SHA-256 GENERATOR MODAL (?setup=1 OR 5 TAPS ON FOOTER) -->
+  <div id="gm-setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#060911]/90 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl p-6 bg-gradient-to-b from-[#172138] to-[#0e1424] border border-[#f5c84c]/45 shadow-ssr-glow space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/[0.08]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#f5c84c]/15 border border-[#f5c84c]/40 flex items-center justify-center text-lg shrink-0">
+            🔐
+          </div>
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f5c84c] font-bold block">
+              Public GitHub Privacy Tools
+            </span>
+            <h3 class="font-display text-base sm:text-lg font-bold text-white">
+              Guild Master Setup & Link Builder
+            </h3>
+          </div>
+        </div>
+        <button id="btn-close-setup" type="button" aria-label="Tutup Setup"
+          class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#080b13]/85 border border-white/[0.08]">
+        <button id="tab-btn-hash" type="button"
+          class="py-2 px-3 rounded-lg bg-sky-400/20 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold transition cursor-pointer">
+          1. SHA-256 Hash Generator
+        </button>
+        <button id="tab-btn-link" type="button"
+          class="py-2 px-3 rounded-lg text-slate-400 hover:text-white font-mono text-xs font-bold transition cursor-pointer">
+          2. Private Share Link (?wa=)
+        </button>
+      </div>
+
+      <!-- Section 1: SHA-256 Hash Generator -->
+      <div id="setup-panel-hash" class="space-y-3">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Ketik kata rahasia ACC yang kamu mau (otomatis diubah ke huruf kapital). Salin hasil <strong>SHA-256 Hash</strong> di bawah lalu tempel ke <code class="text-sky-300">secretHash</code> di <code class="text-sky-300">CONFIG.quests</code> agar kata aslinya tidak terbaca di GitHub publik.
+        </p>
+
+        <div>
+          <label for="setup-secret-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">
+            Kata Rahasia ACC (Contoh: SEBLAKLUNAS)
+          </label>
+          <input id="setup-secret-input" type="text" autocomplete="off"
+            placeholder="Ketik kata rahasia..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#080b13]/90 border border-white/15 focus:border-sky-400 focus:outline-none text-white font-mono text-sm uppercase tracking-wider" />
+        </div>
+
+        <div class="rounded-xl bg-[#080b13]/90 border border-white/10 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">SHA-256 Hex Digest (64 Karakter)</span>
+            <button id="btn-copy-hash" type="button"
+              class="px-2.5 py-1 rounded-lg bg-sky-400/20 hover:bg-sky-400/30 border border-sky-400/40 text-sky-300 font-mono text-[11px] font-bold transition cursor-pointer">
+              Copy Hash
+            </button>
+          </div>
+          <p id="setup-hash-output" class="font-mono text-[11px] text-[#f5c84c] break-all select-all leading-relaxed">
+            Ketik kata rahasia di atas untuk melihat hash SHA-256...
+          </p>
+        </div>
+      </div>
+
+      <!-- Section 2: Private Share Link Builder (?wa=628xxx) -->
+      <div id="setup-panel-link" class="hidden space-y-3">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Nomor WhatsApp tidak disimpan di source code GitHub. Masukkan nomor WA kamu di sini untuk membuat link khusus; saat Wulwul membukanya pertama kali, nomor otomatis tersimpan di HP-nya dan parameter <code class="text-sky-300">?wa=</code> langsung dibersihkan dari address bar.
+        </p>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="setup-base-url" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+              URL GitHub Pages Kamu
+            </label>
+            <input id="setup-base-url" type="url"
+              placeholder="https://username.github.io/wulwul-quest/"
+              class="w-full px-3.5 py-2 rounded-xl bg-[#080b13]/90 border border-white/15 focus:border-sky-400 focus:outline-none text-slate-200 font-mono text-xs" />
+          </div>
+
+          <div>
+            <label for="setup-wa-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+              Nomor WhatsApp Guild Master (Format 628xxx)
+            </label>
+            <input id="setup-wa-input" type="tel" inputmode="numeric"
+              placeholder="6281234567890"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#080b13]/90 border border-white/15 focus:border-emerald-400 focus:outline-none text-white font-mono text-sm" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#080b13]/90 border border-emerald-400/30 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-emerald-300">Link Khusus untuk Dikirim ke Wulwul</span>
+            <button id="btn-copy-share-link" type="button"
+              class="px-2.5 py-1 rounded-lg bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold transition cursor-pointer">
+              Copy Link
+            </button>
+          </div>
+          <p id="setup-share-link-output" class="font-mono text-[11px] text-slate-200 break-all select-all leading-relaxed">
+            Masukkan nomor WhatsApp di atas...
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOAST FEEDBACK -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-[90%] max-w-sm">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900/95 border border-sky-400/50 shadow-cyan-glow text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2 text-center">
+      <span id="toast-emoji">✨</span>
+      <span id="toast-text">Quest updated!</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI AMAN UNTUK PUBLIC GITHUB REPOSITORY
+     * =========================================================================
+     * - TIDAK ADA nomor WhatsApp di sini. Nomor WA dibaca otomatis dari parameter
+     *   URL (?wa=628xxx) saat pertama kali link dibuka lalu disimpan di localStorage.
+     * - TIDAK ADA kata rahasia plaintext di sini. Gunakan SHA-256 hex hash (64 karakter)
+     *   yang bisa kamu buat lewat fitur tersembunyi (?setup=1 atau ketuk footer 5x).
+     */
+    const CONFIG = {
+      playerName: "Wulwul",
+      quests: [
+        {
+          id: 'seblak',
+          title: 'Misi Traktir Seblak Spesial',
+          rarity: 'SSR',
+          icon: '🍜',
+          rewardIcon: '🎟️',
+          xp: 500,
+          requiresPhoto: true,
+          // Ganti placeholder di bawah dengan SHA-256 hash kata rahasia Quest 1 (buat lewat ?setup=1)
+          secretHash: 'REPLACE_WITH_SHA256_HASH_FOR_QUEST_1',
+          description: 'Tunaikan janji traktir seblak favorit berdua. Jangan lupa abadikan mangkuk seblaknya sebagai bukti sah!',
+          approvalHint: 'Tunjukkan foto bukti semangkuk seblaknya ke Guild Master untuk dapat Kata Rahasia ACC.',
+          subtasks: [
+            { id: 'sb-1', text: 'Tentukan jadwal & tempat seblak bareng', done: false },
+            { id: 'sb-2', text: 'Traktir seblak sesuai level pedas pilihan', done: false },
+            { id: 'sb-3', text: 'Foto seblak sebagai bukti autentik', done: false }
+          ],
+          rewardTitle: '1x Voucher Pijat 15 Menit',
+          rewardSubtitle: 'Berlaku kapan saja saat pegal melanda, bebas pilih area bahu atau punggung.'
+        },
+        {
+          id: 'ig_story',
+          title: 'Ritual Momen: IG Story Berdua',
+          rarity: 'SSR',
+          icon: '📸',
+          rewardIcon: '🎫',
+          xp: 500,
+          requiresPhoto: false,
+          // Ganti placeholder di bawah dengan SHA-256 hash kata rahasia Quest 2 (buat lewat ?setup=1)
+          secretHash: 'REPLACE_WITH_SHA256_HASH_FOR_QUEST_2',
+          description: 'Abadikan momen kebersamaan kita dan bagikan ke Instagram Story.',
+          approvalHint: 'Setelah posting Story IG, minta Kata Rahasia ACC dari Guild Master setelah dicek langsung 👀',
+          subtasks: [
+            { id: 'ig-1', text: 'Foto bareng momen seru berdua', done: false },
+            { id: 'ig-2', text: 'Post foto berdua ke IG Story', done: false }
+          ],
+          rewardTitle: '1x Kupon untuk Aku Menerima Ajakanmu Kemanapun Kamu Mau',
+          rewardSubtitle: 'Golden ticket bebas ajak jalan, nongkrong, atau kulineran ke mana pun tanpa penolakan.'
+        }
+      ]
+    };
+
+    /**
+     * Web Audio API Synthesizer Class untuk Efek Suara Modern JRPG / Gacha
+     */
+    class GachaAudioEngine {
+      constructor() {
+        this.audioCtx = null;
+        this.muted = false;
+      }
+
+      ensureCtx() {
+        if (!this.audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) this.audioCtx = new Ctx();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+      }
+
+      playTone(freq, duration = 0.25, delay = 0, type = 'sine', volume = 0.09) {
+        if (this.muted) return;
+        try {
+          this.ensureCtx();
+          if (!this.audioCtx) return;
+          const now = this.audioCtx.currentTime + delay;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0008, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // Abaikan jika browser memblokir autoplay audio
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTap() {
+        this.playTone(620, 0.08, 0, 'sine', 0.05);
+      }
+
+      playCheck() {
+        this.playTone(587.33, 0.14, 0, 'sine', 0.075);
+        this.playTone(880.00, 0.22, 0.07, 'sine', 0.075);
+      }
+
+      playUpload() {
+        this.playTone(523.25, 0.15, 0, 'triangle', 0.065);
+        this.playTone(659.25, 0.15, 0.08, 'triangle', 0.065);
+        this.playTone(783.99, 0.26, 0.16, 'triangle', 0.075);
+      }
+
+      playError() {
+        this.playTone(230, 0.16, 0, 'sawtooth', 0.05);
+        this.playTone(185, 0.22, 0.1, 'sawtooth', 0.05);
+      }
+
+      playApproveChime() {
+        this.playTone(523.25, 0.22, 0, 'sine', 0.085);
+        this.playTone(659.25, 0.22, 0.09, 'sine', 0.085);
+        this.playTone(783.99, 0.25, 0.18, 'sine', 0.085);
+        this.playTone(1046.50, 0.45, 0.27, 'triangle', 0.09);
+      }
+
+      playGachaReveal(isAllCleared = false) {
+        const notes = isAllCleared
+          ? [523.25, 659.25, 783.99, 1046.50, 1174.66, 1318.51, 1567.98]
+          : [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((freq, idx) => {
+          this.playTone(freq, isAllCleared ? 0.42 : 0.35, idx * 0.075, 'triangle', 0.095);
+        });
+      }
+    }
+
+    const GachaAudio = new GachaAudioEngine();
+
+    const STORAGE_KEY = 'wulwul_quest_log_v5';
+    const GM_WA_STORAGE_KEY = 'wulwul_gm_wa';
+
+    function buildDefaultQuests() {
+      return CONFIG.quests.map(q => ({
+        ...q,
+        subtasks: q.subtasks.map(s => ({ ...s })),
+        photoDataUrl: null,
+        approved: false,
+        completed: false
+      }));
+    }
+
+    let appState = {
+      customAvatarUrl: null,
+      quests: buildDefaultQuests()
+    };
+
+    let activeVerifyQuestId = null;
+    let pendingResetConfirm = false;
+    let resetConfirmTimer = null;
+
+    /**
+     * Web Crypto SHA-256 Digest Helper (Normalizes to trimmed UPPERCASE)
+     */
+    async function sha256Hex(rawText) {
+      const normalized = (rawText || '').trim().toUpperCase();
+      if (!normalized) return '';
+      const encoder = new TextEncoder();
+      const data = encoder.encode(normalized);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    /**
+     * Parse Dynamic ?wa=628xxx Parameter & Strip From Browser Address Bar
+     */
+    function captureUrlParams() {
+      try {
+        const url = new URL(window.location.href);
+        const waParam = url.searchParams.get('wa');
+        const setupParam = url.searchParams.get('setup');
+        let modified = false;
+
+        if (waParam) {
+          const cleanWa = waParam.replace(/\D/g, '');
+          if (cleanWa.length >= 9) {
+            localStorage.setItem(GM_WA_STORAGE_KEY, cleanWa);
+          }
+          url.searchParams.delete('wa');
+          modified = true;
+        }
+
+        if (modified) {
+          const cleanUrl = url.pathname + (url.searchParams.toString() ? `?${url.searchParams.toString()}` : '') + url.hash;
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+
+        return { openSetup: setupParam === '1' };
+      } catch (e) {
+        return { openSetup: false };
+      }
+    }
+
+    /**
+     * Build WhatsApp URL using saved GM number or fallback to WhatsApp contact picker
+     */
+    function buildWhatsAppUrl(message) {
+      const encodedMessage = encodeURIComponent(message);
+      let savedWa = '';
+      try {
+        savedWa = (localStorage.getItem(GM_WA_STORAGE_KEY) || '').replace(/\D/g, '');
+      } catch (e) {
+        savedWa = '';
+      }
+
+      if (savedWa && savedWa.length >= 9) {
+        return `https://wa.me/${savedWa}?text=${encodedMessage}`;
+      }
+      return `https://wa.me/?text=${encodedMessage}`;
+    }
+
+    function openWhatsAppWithText(messageText) {
+      const waUrl = buildWhatsAppUrl(messageText);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    /**
+     * Simpan & Muat Progres di localStorage dengan Fallback Recovery
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        try {
+          const slimState = {
+            customAvatarUrl: appState.customAvatarUrl || null,
+            quests: appState.quests.map(q => ({ ...q, photoDataUrl: null }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(slimState));
+        } catch (innerErr) {
+          console.warn('Storage tidak tersedia:', innerErr);
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.customAvatarUrl === 'string' && parsed.customAvatarUrl.startsWith('data:image/')) {
+            appState.customAvatarUrl = parsed.customAvatarUrl;
+          }
+          if (parsed && Array.isArray(parsed.quests) && parsed.quests.length > 0) {
+            appState.quests = CONFIG.quests.map(cfgQuest => {
+              const savedQuest = parsed.quests.find(sq => sq.id === cfgQuest.id);
+              if (!savedQuest) {
+                return {
+                  ...cfgQuest,
+                  subtasks: cfgQuest.subtasks.map(s => ({ ...s })),
+                  photoDataUrl: null,
+                  approved: false,
+                  completed: false
+                };
+              }
+              return {
+                ...cfgQuest,
+                subtasks: cfgQuest.subtasks.map(cfgSub => {
+                  const savedSub = (savedQuest.subtasks || []).find(ss => ss.id === cfgSub.id);
+                  return { ...cfgSub, done: savedSub ? Boolean(savedSub.done) : false };
+                }),
+                photoDataUrl: savedQuest.photoDataUrl || null,
+                approved: Boolean(savedQuest.approved),
+                completed: Boolean(savedQuest.completed)
+              };
+            });
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca data tersimpan, menggunakan data awal:', e);
+        appState = {
+          customAvatarUrl: null,
+          quests: buildDefaultQuests()
+        };
+      }
+
+      if (!Array.isArray(appState.quests) || appState.quests.length === 0) {
+        appState.quests = buildDefaultQuests();
+      }
+    }
+
+    /**
+     * Kompresi & Crop Persegi Otomatis untuk Foto Profil Kucing (Max 320x320)
+     */
+    function compressAvatarImage(file, targetSize = 320, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.round((img.width - minSide) / 2);
+            const sy = Math.round((img.height - minSide) / 2);
+            const finalDim = Math.min(minSide, targetSize);
+
+            canvas.width = finalDim;
+            canvas.height = finalDim;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, finalDim, finalDim);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Kompresi Foto Bukti Misi Otomatis agar ringan di HP
+     */
+    function compressImageFile(file, maxWidth = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Clipboard Helper (Works reliably in iframes & mobile browsers)
+     */
+    function copyTextToClipboard(text, successMsg = 'Berhasil disalin!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis, silakan salin manual.', '⚠️');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    /**
+     * Notifikasi Toast Mengambang
+     */
+    let toastTimer = null;
+    function showToast(message, emoji = '✨') {
+      const container = document.getElementById('toast-container');
+      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-emoji').textContent = emoji;
+
+      container.classList.remove('opacity-0', '-translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.remove('opacity-100', 'translate-y-0');
+        container.classList.add('opacity-0', '-translate-y-2');
+      }, 2800);
+    }
+
+    /**
+     * Partikel Confetti & Sparkle
+     */
+    function launchConfetti(count = 48) {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#f5c84c', '#38bdf8', '#fb7185', '#34d399', '#fde047'];
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const size = Math.random() * 8 + 5;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 0.65}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${Math.random() * 1.6 + 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        layer.appendChild(piece);
+
+        setTimeout(() => piece.remove(), 3800);
+      }
+    }
+
+    /**
+     * Modal Verifikasi Guild Master (SHA-256 Digest Comparison)
+     */
+    function openVerifyModal(questId) {
+      const quest = appState.quests.find(q => q.id === questId);
+      if (!quest) return;
+
+      activeVerifyQuestId = questId;
+      document.getElementById('verify-quest-title').textContent = quest.title;
+      document.getElementById('verify-hint-text').textContent = quest.approvalHint;
+
+      const inputEl = document.getElementById('verify-code-input');
+      const errorEl = document.getElementById('verify-error-msg');
+      const unconfiguredEl = document.getElementById('verify-unconfigured-hint');
+      inputEl.value = '';
+      errorEl.classList.add('hidden');
+
+      const isPlaceholderHash = (quest.secretHash || '').startsWith('REPLACE_WITH_');
+      unconfiguredEl.classList.toggle('hidden', !isPlaceholderHash);
+
+      const modal = document.getElementById('verify-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      setTimeout(() => inputEl.focus(), 80);
+    }
+
+    function closeVerifyModal() {
+      activeVerifyQuestId = null;
+      const modal = document.getElementById('verify-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-close-verify').addEventListener('click', () => {
+      GachaAudio.playTap();
+      closeVerifyModal();
+    });
+
+    document.getElementById('verify-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'verify-modal') {
+        GachaAudio.playTap();
+        closeVerifyModal();
+      }
+    });
+
+    document.getElementById('btn-ask-code-wa').addEventListener('click', () => {
+      GachaAudio.playTap();
+      const quest = appState.quests.find(q => q.id === activeVerifyQuestId);
+      const questTitle = quest ? quest.title : 'Quest Spesial';
+      const msg = `Hai Guild Master! ✨ Aku (${CONFIG.playerName}) udah beresin syarat untuk *${questTitle}* nih. Minta *Kata Rahasia ACC*-nya dong buat buka hadiahnya 🥰`;
+      openWhatsAppWithText(msg);
+    });
+
+    document.getElementById('verify-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeVerifyQuestId) return;
+
+      const quest = appState.quests.find(q => q.id === activeVerifyQuestId);
+      if (!quest) return;
+
+      const inputEl = document.getElementById('verify-code-input');
+      const errorEl = document.getElementById('verify-error-msg');
+      const modalCard = document.getElementById('verify-modal-card');
+
+      const enteredDigest = await sha256Hex(inputEl.value);
+      const expectedHash = (quest.secretHash || '').trim().toLowerCase();
+
+      if (enteredDigest && expectedHash && enteredDigest === expectedHash) {
+        quest.approved = true;
+        quest.completed = true;
+        saveState();
+        closeVerifyModal();
+        renderUI();
+
+        const isAllCleared = appState.quests.every(q => q.completed);
+        GachaAudio.playApproveChime();
+        GachaAudio.playGachaReveal(isAllCleared);
+        launchConfetti(isAllCleared ? 80 : 48);
+
+        openGachaRevealModal(quest, isAllCleared);
+      } else {
+        GachaAudio.playError();
+        errorEl.textContent = 'Kata rahasia belum tepat, coba tanya Guild Master lagi ya!';
+        errorEl.classList.remove('hidden');
+        modalCard.classList.remove('animate-shake');
+        void modalCard.offsetWidth;
+        modalCard.classList.add('animate-shake');
+        inputEl.focus();
+      }
+    });
+
+    /**
+     * Modal Gacha Reward Reveal Full-Screen
+     */
+    function openGachaRevealModal(quest, isAllCleared) {
+      const modal = document.getElementById('gacha-reveal-modal');
+      const card = document.getElementById('gacha-reveal-card');
+
+      document.getElementById('reveal-quest-name').textContent = quest.title;
+      document.getElementById('reveal-icon').textContent = quest.rewardIcon || '🎟️';
+      document.getElementById('reveal-xp-badge').textContent = `+${quest.xp} XP`;
+      document.getElementById('reveal-reward-title').textContent = quest.rewardTitle;
+      document.getElementById('reveal-reward-subtitle').textContent = quest.rewardSubtitle || '';
+      document.getElementById('reveal-sweet-note').textContent = isAllCleared
+        ? `Semua misi sudah di-ACC! ${CONFIG.playerName} resmi naik pangkat jadi Sweet Promise Keeper 💖`
+        : `ACC Disetujui! Hadiah ini resmi masuk ke inventori ${CONFIG.playerName} dan siap ditukarkan kapan aja 🥰`;
+
+      card.classList.remove('animate-reveal-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-reveal-pop');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('btn-close-reveal').addEventListener('click', () => {
+      GachaAudio.playTap();
+      const modal = document.getElementById('gacha-reveal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    /**
+     * Hidden Guild Master Setup & SHA-256 Generator Modal (?setup=1 or 5 Footer Taps)
+     */
+    const setupModal = document.getElementById('gm-setup-modal');
+    const setupSecretInput = document.getElementById('setup-secret-input');
+    const setupHashOutput = document.getElementById('setup-hash-output');
+    const setupBaseUrlInput = document.getElementById('setup-base-url');
+    const setupWaInput = document.getElementById('setup-wa-input');
+    const setupShareLinkOutput = document.getElementById('setup-share-link-output');
+
+    let currentGeneratedHash = '';
+    let currentShareLink = '';
+
+    function updateShareLinkPreview() {
+      const baseUrl = (setupBaseUrlInput.value || '').trim() || (window.location.origin + window.location.pathname);
+      const cleanWa = (setupWaInput.value || '').replace(/\D/g, '');
+
+      if (cleanWa.length >= 9) {
+        const separator = baseUrl.includes('?') ? '&' : '?';
+        currentShareLink = `${baseUrl}${separator}wa=${cleanWa}`;
+        setupShareLinkOutput.textContent = currentShareLink;
+      } else {
+        currentShareLink = '';
+        setupShareLinkOutput.textContent = 'Masukkan nomor WhatsApp valid (min. 9 digit, format 628xxx)...';
+      }
+    }
+
+    function openSetupModal() {
+      setupBaseUrlInput.value = window.location.origin + window.location.pathname;
+      const savedWa = localStorage.getItem(GM_WA_STORAGE_KEY) || '';
+      if (savedWa) setupWaInput.value = savedWa;
+      updateShareLinkPreview();
+
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+    }
+
+    function closeSetupModal() {
+      setupModal.classList.add('hidden');
+      setupModal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-close-setup').addEventListener('click', () => {
+      GachaAudio.playTap();
+      closeSetupModal();
+    });
+
+    setupModal.addEventListener('click', (e) => {
+      if (e.target.id === 'gm-setup-modal') {
+        GachaAudio.playTap();
+        closeSetupModal();
+      }
+    });
+
+    // Tab switching inside Setup Modal
+    const tabBtnHash = document.getElementById('tab-btn-hash');
+    const tabBtnLink = document.getElementById('tab-btn-link');
+    const panelHash = document.getElementById('setup-panel-hash');
+    const panelLink = document.getElementById('setup-panel-link');
+
+    tabBtnHash.addEventListener('click', () => {
+      GachaAudio.playTap();
+      tabBtnHash.className = 'py-2 px-3 rounded-lg bg-sky-400/20 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold transition cursor-pointer';
+      tabBtnLink.className = 'py-2 px-3 rounded-lg text-slate-400 hover:text-white font-mono text-xs font-bold transition cursor-pointer';
+      panelHash.classList.remove('hidden');
+      panelLink.classList.add('hidden');
+    });
+
+    tabBtnLink.addEventListener('click', () => {
+      GachaAudio.playTap();
+      tabBtnLink.className = 'py-2 px-3 rounded-lg bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-bold transition cursor-pointer';
+      tabBtnHash.className = 'py-2 px-3 rounded-lg text-slate-400 hover:text-white font-mono text-xs font-bold transition cursor-pointer';
+      panelLink.classList.remove('hidden');
+      panelHash.classList.add('hidden');
+    });
+
+    setupSecretInput.addEventListener('input', async () => {
+      const val = setupSecretInput.value;
+      if (!val.trim()) {
+        currentGeneratedHash = '';
+        setupHashOutput.textContent = 'Ketik kata rahasia di atas untuk melihat hash SHA-256...';
+        return;
+      }
+      currentGeneratedHash = await sha256Hex(val);
+      setupHashOutput.textContent = currentGeneratedHash;
+    });
+
+    document.getElementById('btn-copy-hash').addEventListener('click', () => {
+      if (!currentGeneratedHash) {
+        showToast('Ketik kata rahasia dulu untuk generate hash.', '⚠️');
+        return;
+      }
+      GachaAudio.playTap();
+      copyTextToClipboard(currentGeneratedHash, 'SHA-256 Hash berhasil disalin!');
+    });
+
+    setupBaseUrlInput.addEventListener('input', updateShareLinkPreview);
+    setupWaInput.addEventListener('input', updateShareLinkPreview);
+
+    document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+      if (!currentShareLink) {
+        showToast('Masukkan nomor WhatsApp (628xxx) dulu ya.', '⚠️');
+        return;
+      }
+      GachaAudio.playTap();
+      copyTextToClipboard(currentShareLink, 'Link khusus (?wa=) berhasil disalin!');
+    });
+
+    // Hidden 5-Tap Footer Trigger
+    let footerTapCount = 0;
+    let footerTapResetTimer = null;
+    document.getElementById('footer-secret-trigger').addEventListener('click', () => {
+      footerTapCount += 1;
+      clearTimeout(footerTapResetTimer);
+      if (footerTapCount >= 5) {
+        footerTapCount = 0;
+        GachaAudio.playCheck();
+        openSetupModal();
+      } else {
+        footerTapResetTimer = setTimeout(() => {
+          footerTapCount = 0;
+        }, 1600);
+      }
+    });
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /**
+     * Render Seluruh Tampilan UI Quest Log
+     */
+    function renderUI() {
+      const name = CONFIG.playerName || 'Wulwul';
+      const totalQuests = appState.quests.length;
+      const clearedQuests = appState.quests.filter(q => q.completed).length;
+
+      const maxXP = appState.quests.reduce((sum, q) => sum + q.xp, 0);
+      const currentXP = appState.quests.filter(q => q.completed).reduce((sum, q) => sum + q.xp, 0);
+      const progressPct = maxXP > 0 ? Math.round((currentXP / maxXP) * 100) : 0;
+      const isAllCleared = totalQuests > 0 && clearedQuests === totalQuests;
+
+      // Update Header & Player Profile
+      document.getElementById('header-app-title').textContent = `${name}'s Quest Log`;
+      document.getElementById('display-partner-name').textContent = name;
+      document.getElementById('celebration-name').textContent = name;
+      document.getElementById('stat-cleared').textContent = clearedQuests;
+      document.getElementById('stat-total').textContent = totalQuests;
+      document.getElementById('stat-xp').textContent = currentXP;
+      document.getElementById('stat-max-xp').textContent = maxXP;
+      document.getElementById('stat-percent').textContent = progressPct;
+      document.getElementById('xp-progress-bar').style.width = `${progressPct}%`;
+
+      // Update Cat Profile Avatar (Default Chibi SVG vs Custom Uploaded Photo)
+      const defaultCatEl = document.getElementById('default-cat-avatar');
+      const customCatImgEl = document.getElementById('custom-cat-avatar-img');
+      const revertAvatarBtn = document.getElementById('btn-revert-avatar');
+
+      if (appState.customAvatarUrl) {
+        customCatImgEl.src = appState.customAvatarUrl;
+        customCatImgEl.classList.remove('hidden');
+        defaultCatEl.classList.add('hidden');
+        revertAvatarBtn.classList.remove('hidden');
+      } else {
+        customCatImgEl.src = '';
+        customCatImgEl.classList.add('hidden');
+        defaultCatEl.classList.remove('hidden');
+        revertAvatarBtn.classList.add('hidden');
+      }
+
+      // Rank & Level Progression
+      const titleEl = document.getElementById('display-partner-title');
+      const levelPillEl = document.getElementById('profile-level-pill');
+      const levelUpBanner = document.getElementById('level-up-banner');
+      const statusNoteText = document.getElementById('status-note-text');
+
+      if (isAllCleared) {
+        titleEl.textContent = 'Sweet Promise Keeper ✦';
+        titleEl.className = 'text-xs font-bold text-[#f5c84c] bg-[#f5c84c]/15 border border-[#f5c84c]/40 px-2.5 py-0.5 rounded-full shadow-sm';
+        levelPillEl.textContent = 'LV. MAX';
+        levelUpBanner.classList.remove('hidden');
+        statusNoteText.innerHTML = `Luar biasa! <strong class="text-[#f5c84c]">${escapeHTML(name)}</strong> sudah mendapatkan ACC Guild Master untuk semua quest dan membuka seluruh hadiahnya 💖`;
+      } else if (clearedQuests > 0) {
+        titleEl.textContent = 'Co-Op Partner • 50% Synced';
+        titleEl.className = 'text-xs font-semibold text-sky-300 bg-sky-400/15 border border-sky-400/30 px-2.5 py-0.5 rounded-full';
+        levelPillEl.textContent = `LV. ${1 + clearedQuests}`;
+        levelUpBanner.classList.add('hidden');
+        statusNoteText.innerHTML = `Keren banget <strong class="text-sky-300">${escapeHTML(name)}</strong>! Tinggal <strong class="text-[#f5c84c]">${totalQuests - clearedQuests} quest lagi</strong> untuk membuka rank tertinggi <em>Sweet Promise Keeper</em> 🥰`;
+      } else {
+        titleEl.textContent = 'Co-Op Partner';
+        titleEl.className = 'text-xs font-semibold text-rose-300 bg-rose-400/10 border border-rose-400/25 px-2.5 py-0.5 rounded-full';
+        levelPillEl.textContent = 'LV. 1';
+        levelUpBanner.classList.add('hidden');
+        statusNoteText.innerHTML = `Hai <strong class="text-sky-300">${escapeHTML(name)}</strong>! Ada <strong class="text-[#f5c84c]">${totalQuests} SSR Quest spesial</strong> dengan hadiah spesial yang sudah siap kamu klaim. Selesaikan syaratnya lalu minta <strong>Kata Rahasia ACC</strong> dari Guild Master ya ✨`;
+      }
+
+      // Render Kartu Quest
+      const listContainer = document.getElementById('quest-list');
+      listContainer.innerHTML = '';
+
+      appState.quests.forEach((quest) => {
+        const allSubtasksDone = quest.subtasks.every(s => s.done);
+        const hasPhoto = Boolean(quest.photoDataUrl);
+        const photoRequirementMet = quest.requiresPhoto ? hasPhoto : true;
+        const readyForApproval = allSubtasksDone && photoRequirementMet && !quest.completed;
+
+        let lockHintText = '';
+        if (!readyForApproval && !quest.completed) {
+          if (quest.requiresPhoto && !hasPhoto && !allSubtasksDone) {
+            lockHintText = 'Centang checklist & upload foto bukti dulu ya ✨';
+          } else if (quest.requiresPhoto && !hasPhoto) {
+            lockHintText = 'Upload foto bukti dulu sebelum verifikasi Guild Master ya ✨';
+          } else {
+            lockHintText = 'Centang semua checklist misi dulu ya ✨';
+          }
+        }
+
+        const card = document.createElement('article');
+        card.className = `gacha-panel rounded-2xl p-5 shadow-gacha-card transition-all duration-300 ${
+          quest.completed
+            ? 'border-emerald-400/45 bg-emerald-950/10'
+            : readyForApproval
+              ? 'border-sky-400/45 shadow-cyan-glow'
+              : 'hover:border-[#f5c84c]/40'
+        }`;
+
+        card.innerHTML = `
+          <!-- ACC DISETUJUI STAMP OVERLAY -->
+          ${quest.completed ? `
+            <div class="pointer-events-none select-none absolute top-4 right-4 z-20 animate-gacha-stamp">
+              <div class="px-3 py-1 rounded-lg border-2 border-emerald-400 bg-slate-950/90 text-emerald-300 font-mono text-[11px] font-extrabold tracking-widest uppercase shadow-lg">
+                ✦ ACC DISETUJUI! ✦
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Card Header -->
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-[#080b13]/85 border border-white/10 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+              ${quest.icon}
+            </div>
+
+            <div class="flex-1 min-w-0 pr-2">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold tracking-wider uppercase ssr-badge shadow-sm">
+                  ★★★★★ ${quest.rarity} QUEST
+                </span>
+                <span class="text-[11px] font-mono font-bold text-sky-300 bg-sky-400/10 border border-sky-400/20 px-2 py-0.5 rounded-md">
+                  +${quest.xp} XP
+                </span>
+                ${readyForApproval ? `
+                  <span class="text-[10px] font-mono font-bold text-[#f5c84c] bg-[#f5c84c]/15 border border-[#f5c84c]/35 px-2 py-0.5 rounded-md animate-pulse">
+                    ⏳ Menunggu ACC Guild Master
+                  </span>
+                ` : ''}
+              </div>
+
+              <h4 class="font-display text-base sm:text-lg font-bold leading-snug ${
+                quest.completed ? 'text-emerald-300' : 'text-white'
+              }">
+                ${escapeHTML(quest.title)}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-300/90 mt-1 leading-relaxed">
+                ${escapeHTML(quest.description)}
+              </p>
+            </div>
+          </div>
+
+          <!-- SSR REWARD BOX (CLEARLY DISPLAYED UPFRONT) -->
+          <div class="mt-4 rounded-2xl p-3.5 bg-gradient-to-r from-[#f5c84c]/[0.11] via-rose-400/[0.07] to-[#f5c84c]/[0.11] border border-[#f5c84c]/40 shadow-inner flex items-start gap-3">
+            <div class="w-11 h-11 rounded-xl bg-[#080b13]/90 border border-[#f5c84c]/45 flex items-center justify-center text-2xl shrink-0 shadow">
+              ${quest.rewardIcon || '🎟️'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#f5c84c] font-extrabold">
+                  ★ SSR REWARD
+                </span>
+                ${quest.completed ? `
+                  <span class="font-mono text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 px-1.5 py-0.2 rounded">
+                    TERBUKA
+                  </span>
+                ` : ''}
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5">
+                ${escapeHTML(quest.rewardTitle)}
+              </p>
+              ${quest.rewardSubtitle ? `
+                <p class="text-[11px] text-slate-300/85 leading-relaxed mt-0.5">
+                  ${escapeHTML(quest.rewardSubtitle)}
+                </p>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Step 1: Sub-Quests Checklist -->
+          <div class="mt-4 pt-4 border-t border-white/[0.08]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                1. Checklist Misi (${quest.subtasks.filter(s => s.done).length}/${quest.subtasks.length})
+              </span>
+            </div>
+
+            <ul class="space-y-2">
+              ${quest.subtasks.map(sub => `
+                <li>
+                  <label class="flex items-center gap-3 p-2.5 rounded-xl bg-[#080b13]/65 hover:bg-slate-900/90 border border-white/[0.07] cursor-pointer transition select-none">
+                    <input type="checkbox"
+                      data-quest-id="${quest.id}"
+                      data-sub-id="${sub.id}"
+                      ${sub.done ? 'checked' : ''}
+                      ${quest.completed ? 'disabled' : ''}
+                      class="w-4 h-4 rounded accent-sky-400 cursor-pointer shrink-0" />
+                    <span class="text-xs sm:text-sm ${sub.done ? 'line-through text-slate-500' : 'text-slate-200'}">
+                      ${escapeHTML(sub.text)}
+                    </span>
+                  </label>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- Step 2: Conditional Photo Proof Section -->
+          <div class="mt-4 pt-4 border-t border-white/[0.08]">
+            ${quest.requiresPhoto ? `
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  2. Foto Bukti Momen
+                </span>
+                ${hasPhoto ? `
+                  <span class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1">
+                    ✓ Foto terlampir
+                  </span>
+                ` : `
+                  <span class="text-[11px] font-medium text-rose-300">Wajib diisi</span>
+                `}
+              </div>
+
+              ${!hasPhoto ? `
+                <!-- Interactive Upload Dropzone -->
+                <label class="group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-sky-400/35 hover:border-sky-400/75 bg-[#080b13]/55 hover:bg-sky-400/[0.06] transition cursor-pointer text-center">
+                  <div class="w-10 h-10 rounded-full bg-sky-400/15 text-sky-300 flex items-center justify-center group-hover:scale-105 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="text-xs sm:text-sm font-bold text-sky-300 block">Upload Foto Bukti</span>
+                    <span class="text-[11px] text-slate-400">Ambil foto seblak langsung atau pilih dari galeri</span>
+                  </div>
+                  <input type="file"
+                    accept="image/*"
+                    capture="environment"
+                    data-upload-photo="${quest.id}"
+                    class="hidden" />
+                </label>
+              ` : `
+                <!-- Framed Gacha Image Preview -->
+                <div class="relative rounded-2xl p-2 bg-gradient-to-br from-[#f5c84c]/35 via-sky-400/20 to-rose-400/35 border border-[#f5c84c]/45 shadow-ssr-glow">
+                  <div class="relative rounded-xl overflow-hidden bg-slate-950 aspect-[16/10] sm:aspect-[16/9]">
+                    <img src="${quest.photoDataUrl}" alt="Bukti ${escapeHTML(quest.title)}" class="w-full h-full object-cover" />
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-3 flex items-center justify-between gap-2">
+                      <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-amber-200">
+                        <span>✦</span> Seblak Memory Captured
+                      </span>
+                      ${!quest.completed ? `
+                        <div class="flex items-center gap-1.5">
+                          <label class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-[11px] font-semibold text-sky-300 cursor-pointer transition">
+                            Ganti Foto
+                            <input type="file" accept="image/*" capture="environment" data-upload-photo="${quest.id}" class="hidden" />
+                          </label>
+                          <button type="button" data-remove-photo="${quest.id}"
+                            class="px-2.5 py-1 rounded-lg bg-rose-950/90 hover:bg-rose-900 border border-rose-400/30 text-[11px] font-semibold text-rose-300 cursor-pointer transition">
+                            Hapus
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                </div>
+              `}
+            ` : `
+              <!-- No Photo Upload Needed Badge (for IG Story Quest) -->
+              <div class="rounded-xl bg-sky-400/[0.08] border border-sky-400/25 px-3.5 py-2.5 flex items-center gap-2.5">
+                <span class="text-base shrink-0">👀</span>
+                <span class="text-xs font-medium text-sky-200">
+                  Tanpa upload bukti — langsung dicek di Story IG kamu ✨
+                </span>
+              </div>
+            `}
+          </div>
+
+          <!-- Guild Master Verification Action -->
+          <div class="mt-4 pt-4 border-t border-white/[0.08] flex flex-col gap-2">
+            ${quest.completed ? `
+              <button type="button" data-view-reward="${quest.id}"
+                class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 font-sans text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+                <span>✓ ACC Disetujui! Lihat Kartu Hadiah</span>
+              </button>
+            ` : readyForApproval ? `
+              <div class="rounded-xl bg-sky-400/10 border border-sky-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs text-sky-200 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-[#f5c84c] animate-ping"></span>
+                  <span>Status: <strong>Menunggu ACC Guild Master</strong></span>
+                </div>
+                <button type="button" data-ping-wa="${quest.id}"
+                  class="font-mono text-[11px] font-bold text-[#f5c84c] hover:text-amber-200 underline underline-offset-2 shrink-0 cursor-pointer">
+                  Minta Kode WA →
+                </button>
+              </div>
+
+              <button type="button"
+                data-open-verify="${quest.id}"
+                class="shine-effect w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-sky-400 via-[#f5c84c] to-rose-400 text-slate-950 font-sans text-xs sm:text-sm font-extrabold shadow-ssr-glow hover:brightness-105 active:scale-[0.99] flex items-center justify-center gap-2 transition cursor-pointer">
+                <span>🛡️ Verifikasi Guild Master</span>
+              </button>
+            ` : `
+              <button type="button"
+                disabled
+                class="w-full py-3 px-5 rounded-xl bg-slate-800/85 text-slate-500 border border-white/[0.06] font-sans text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed">
+                <span>🔒 Verifikasi Guild Master</span>
+              </button>
+              ${lockHintText ? `
+                <span class="text-[11px] text-rose-300/90 text-center">
+                  ${lockHintText}
+                </span>
+              ` : ''}
+            `}
+          </div>
+        `;
+
+        listContainer.appendChild(card);
+      });
+    }
+
+    /**
+     * Upload & Revert Foto Profil Kucing di Kartu Profil
+     */
+    const avatarUploadInput = document.getElementById('avatar-upload-input');
+    avatarUploadInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      try {
+        const compressedAvatar = await compressAvatarImage(file, 320, 0.85);
+        appState.customAvatarUrl = compressedAvatar;
+        GachaAudio.playUpload();
+        saveState();
+        renderUI();
+        showToast('Foto profil kucing berhasil diperbarui! 🐾', '🐱');
+      } catch (err) {
+        showToast('Gagal memuat foto kucing, coba pilih gambar lain ya.', '⚠️');
+      } finally {
+        avatarUploadInput.value = '';
+      }
+    });
+
+    document.getElementById('btn-revert-avatar').addEventListener('click', () => {
+      GachaAudio.playTap();
+      appState.customAvatarUrl = null;
+      saveState();
+      renderUI();
+      showToast('Kembali menggunakan ilustrasi kucing chibi ✨', '🐾');
+    });
+
+    /**
+     * Event Handling untuk Checklist, Upload Foto, dan Verifikasi Guild Master
+     */
+    const questListEl = document.getElementById('quest-list');
+
+    questListEl.addEventListener('change', async (e) => {
+      if (e.target.matches('input[type="checkbox"][data-quest-id]')) {
+        const questId = e.target.getAttribute('data-quest-id');
+        const subId = e.target.getAttribute('data-sub-id');
+        const quest = appState.quests.find(q => q.id === questId);
+        if (!quest) return;
+
+        const sub = quest.subtasks.find(s => s.id === subId);
+        if (sub) {
+          sub.done = e.target.checked;
+          sub.done ? GachaAudio.playCheck() : GachaAudio.playTap();
+          saveState();
+          renderUI();
+        }
+        return;
+      }
+
+      if (e.target.matches('input[type="file"][data-upload-photo]')) {
+        const questId = e.target.getAttribute('data-upload-photo');
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const quest = appState.quests.find(q => q.id === questId);
+        if (!quest) return;
+
+        try {
+          showToast('Menyiapkan foto bukti...', '📸');
+          const compressedDataUrl = await compressImageFile(file);
+          quest.photoDataUrl = compressedDataUrl;
+          GachaAudio.playUpload();
+          saveState();
+          renderUI();
+          showToast('Foto bukti berhasil diupload! ✨', '🖼️');
+        } catch (err) {
+          showToast('Gagal memuat foto, coba pilih gambar lain ya.', '⚠️');
+        }
+      }
+    });
+
+    questListEl.addEventListener('click', (e) => {
+      const removePhotoBtn = e.target.closest('[data-remove-photo]');
+      if (removePhotoBtn) {
+        const questId = removePhotoBtn.getAttribute('data-remove-photo');
+        const quest = appState.quests.find(q => q.id === questId);
+        if (quest) {
+          quest.photoDataUrl = null;
+          GachaAudio.playTap();
+          saveState();
+          renderUI();
+          showToast('Foto bukti dihapus.', '🗑️');
+        }
+        return;
+      }
+
+      const verifyBtn = e.target.closest('[data-open-verify]');
+      if (verifyBtn) {
+        const questId = verifyBtn.getAttribute('data-open-verify');
+        GachaAudio.playTap();
+        openVerifyModal(questId);
+        return;
+      }
+
+      const pingWaBtn = e.target.closest('[data-ping-wa]');
+      if (pingWaBtn) {
+        const questId = pingWaBtn.getAttribute('data-ping-wa');
+        const quest = appState.quests.find(q => q.id === questId);
+        GachaAudio.playTap();
+        const title = quest ? quest.title : 'Quest Spesial';
+        const msg = `Hai Guild Master! ✨ Aku (${CONFIG.playerName}) udah selesaiin syarat *${title}* nih. Minta *Kata Rahasia ACC*-nya dong buat buka hadiahnya 🥰`;
+        openWhatsAppWithText(msg);
+        return;
+      }
+
+      const viewRewardBtn = e.target.closest('[data-view-reward]');
+      if (viewRewardBtn) {
+        const questId = viewRewardBtn.getAttribute('data-view-reward');
+        const quest = appState.quests.find(q => q.id === questId);
+        if (quest) {
+          GachaAudio.playApproveChime();
+          const isAllCleared = appState.quests.every(q => q.completed);
+          openGachaRevealModal(quest, isAllCleared);
+        }
+      }
+    });
+
+    /**
+     * Kirim Laporan Quest ke WhatsApp
+     */
+    document.getElementById('btn-send-wa').addEventListener('click', () => {
+      GachaAudio.playTap();
+      const playerName = CONFIG.playerName || 'Wulwul';
+      const total = appState.quests.length;
+      const cleared = appState.quests.filter(q => q.completed);
+      const pending = appState.quests.filter(q => !q.completed);
+      const maxXP = appState.quests.reduce((s, q) => s + q.xp, 0);
+      const currentXP = cleared.reduce((s, q) => s + q.xp, 0);
+      const pct = maxXP > 0 ? Math.round((currentXP / maxXP) * 100) : 0;
+      const currentRank = cleared.length === total && total > 0
+        ? 'Sweet Promise Keeper 👑'
+        : 'Co-Op Partner ✨';
+
+      const lines = [];
+      lines.push(`✨ *LAPORAN CO-OP QUEST LOG — ${playerName.toUpperCase()}* ✨`);
+      lines.push(`Rank Saat Ini: *${currentRank}*`);
+      lines.push(`Companion XP: *${currentXP}/${maxXP} XP (${pct}%)*`);
+      lines.push('');
+
+      if (cleared.length === total && total > 0) {
+        lines.push(`💖 *Semua SSR Quest Sudah Di-ACC Guild Master!*`);
+        cleared.forEach((q, idx) => {
+          lines.push(`${idx + 1}. ✅ *${q.title}* _(ACC Disetujui)_`);
+          lines.push(`   🎁 Hadiah Terbuka: _${q.rewardTitle}_`);
+        });
+        lines.push('');
+        lines.push(`Waktunya klaim semua hadiahnya bareng kamu ya! 🥰✨`);
+      } else if (cleared.length > 0) {
+        lines.push(`🌟 *Quest yang Sudah Di-ACC (${cleared.length}/${total}):*`);
+        cleared.forEach((q, idx) => {
+          lines.push(`${idx + 1}. ✅ *${q.title}*`);
+          lines.push(`   🎁 Hadiah Terbuka: _${q.rewardTitle}_`);
+        });
+        lines.push('');
+        lines.push(`⏳ *Sisa Quest Berikutnya:*`);
+        pending.forEach((q, idx) => {
+          const allDone = q.subtasks.every(s => s.done) && (q.requiresPhoto ? Boolean(q.photoDataUrl) : true);
+          const statusNote = allDone ? ' _(Menunggu ACC Guild Master)_' : '';
+          lines.push(`${idx + 1}. ⬜ ${q.title}${statusNote}`);
+        });
+        lines.push('');
+        lines.push(`Satu janji udah lunas & di-ACC nih, siap lanjut yang berikutnya ya! 💕`);
+      } else {
+        lines.push(`📜 *Daftar SSR Quest Aktif:*`);
+        pending.forEach((q, idx) => {
+          const allDone = q.subtasks.every(s => s.done) && (q.requiresPhoto ? Boolean(q.photoDataUrl) : true);
+          const statusNote = allDone ? ' _(Menunggu Kata Rahasia ACC)_' : '';
+          lines.push(`${idx + 1}. ⬜ *${q.title}*${statusNote}`);
+          lines.push(`   🎁 Hadiah: _${q.rewardTitle}_`);
+        });
+        lines.push('');
+        lines.push(`Siap-siap jalanin misinya bareng ya! 🥰✨`);
+      }
+
+      openWhatsAppWithText(lines.join('\n'));
+    });
+
+    /**
+     * Toggle Audio SFX
+     */
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const isMuted = GachaAudio.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+      document.getElementById('sound-label').textContent = isMuted ? 'SFX Off' : 'SFX On';
+      if (!isMuted) GachaAudio.playTap();
+      showToast(isMuted ? 'Suara efek dimatikan' : 'Suara efek diaktifkan', isMuted ? '🔇' : '🔊');
+    });
+
+    /**
+     * Subtle Two-Tap Reset Link in Footer
+     */
+    document.getElementById('btn-reset-progress').addEventListener('click', (e) => {
+      GachaAudio.playTap();
+      const btn = e.currentTarget;
+
+      if (!pendingResetConfirm) {
+        pendingResetConfirm = true;
+        btn.textContent = 'Ketuk sekali lagi untuk konfirmasi reset';
+        btn.classList.add('text-rose-400', 'font-semibold');
+        showToast('Ketuk sekali lagi jika yakin ingin mereset semua progres.', '🔄');
+
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          pendingResetConfirm = false;
+          btn.textContent = 'Reset Progres';
+          btn.classList.remove('text-rose-400', 'font-semibold');
+        }, 3500);
+      } else {
+        clearTimeout(resetConfirmTimer);
+        pendingResetConfirm = false;
+        btn.textContent = 'Reset Progres';
+        btn.classList.remove('text-rose-400', 'font-semibold');
+
+        appState = {
+          customAvatarUrl: null,
+          quests: buildDefaultQuests()
+        };
+        localStorage.removeItem(STORAGE_KEY);
+        renderUI();
+        showToast('Semua progres berhasil direset ke awal ✨', '✅');
+      }
+    });
+
+    // Inisialisasi Langsung & Aman saat Halaman Dimuat
+    function initApp() {
+      const { openSetup } = captureUrlParams();
+      loadState();
+      renderUI();
+      if (openSetup) {
+        openSetupModal();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
