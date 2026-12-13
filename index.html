@@ -761,6 +761,13 @@
      *   URL (?wa=628xxx) saat pertama kali link dibuka lalu disimpan di localStorage.
      * - TIDAK ADA kata rahasia plaintext di sini. Gunakan SHA-256 hex hash (64 karakter)
      *   yang bisa kamu buat lewat fitur tersembunyi (?setup=1 atau ketuk footer 5x).
+     * - MASA EXPIRED (opsional, per quest):
+     *     expiresAt    : batas waktu ISO dengan zona waktu, contoh '2027-01-01T23:59:59+07:00' (WIB).
+     *     expiresLabel : teks batas waktu yang tampil di kartu & laporan WA.
+     *   Lewat batas & belum di-ACC -> quest terkunci (cap EXPIRED), tapi XP-nya tetap
+     *   dihitung, jadi bar XP tidak bisa 100%. Untuk memperpanjang, ganti kedua nilai di atas.
+     *     replaced     : true  -> quest expired dianggap sudah diganti quest baru, jadi
+     *                    disembunyikan & tidak dihitung lagi di bar XP (kecuali sudah di-ACC).
      */
     const CONFIG = {
       playerName: "Wulwul",
@@ -803,6 +810,11 @@
             { id: 'ig-1', text: 'Foto bareng momen seru berdua', done: false },
             { id: 'ig-2', text: 'Post foto berdua ke IG Story', done: false }
           ],
+          // Masa expired khusus quest ini (WIB). Perpanjang dengan mengganti dua baris di bawah.
+          expiresAt: '2027-01-01T23:59:59+07:00',
+          expiresLabel: '1 Januari 2027, 23.59 WIB',
+          // Isi true kalau quest ini sudah expired dan diganti quest baru (keluar dari hitungan XP).
+          replaced: false,
           rewardTitle: '1x Kupon untuk Aku Menerima Ajakanmu Kemanapun Kamu Mau',
           rewardSubtitle: 'Golden ticket bebas ajak jalan, nongkrong, atau kulineran ke mana pun tanpa penolakan.'
         },
@@ -922,6 +934,48 @@
 
     const STORAGE_KEY = 'wulwul_quest_log_v5';
     const GM_WA_STORAGE_KEY = 'wulwul_gm_wa';
+
+    /**
+     * Masa Expired Quest (berdasarkan jam perangkat)
+     */
+    function getQuestDeadlineMs(quest) {
+      if (!quest || !quest.expiresAt) return null;
+      const ms = Date.parse(quest.expiresAt);
+      return Number.isFinite(ms) ? ms : null;
+    }
+
+    function isQuestExpired(quest, nowMs = Date.now()) {
+      if (!quest || quest.completed) return false;
+      const deadline = getQuestDeadlineMs(quest);
+      return deadline !== null && nowMs > deadline;
+    }
+
+    // Quest expired yang sudah diganti quest baru: disembunyikan & tidak dihitung.
+    function isQuestRetired(quest) {
+      return Boolean(quest && quest.replaced) && !quest.completed && isQuestExpired(quest);
+    }
+
+    function getCountedQuests() {
+      return appState.quests.filter(q => !isQuestRetired(q));
+    }
+
+    function getTimeLeftInfo(quest, nowMs = Date.now()) {
+      const deadline = getQuestDeadlineMs(quest);
+      if (deadline === null || quest.completed) return null;
+      const diff = deadline - nowMs;
+      if (diff <= 0) return null;
+      const HOUR = 60 * 60 * 1000;
+      const DAY = 24 * HOUR;
+      let label;
+      if (diff >= DAY) {
+        label = `Sisa ${Math.floor(diff / DAY)} hari`;
+      } else if (diff >= HOUR) {
+        label = `Sisa ${Math.floor(diff / HOUR)} jam`;
+      } else {
+        label = `Sisa ${Math.max(1, Math.ceil(diff / 60000))} menit`;
+      }
+      return { label, urgent: diff <= 3 * DAY };
+    }
 
     function buildDefaultQuests() {
       return CONFIG.quests.map(q => ({
@@ -1202,6 +1256,11 @@
     function openVerifyModal(questId) {
       const quest = appState.quests.find(q => q.id === questId);
       if (!quest) return;
+      if (isQuestExpired(quest)) {
+        showToast('Quest ini sudah lewat waktu, jadi belum bisa di-ACC.', '⌛');
+        renderUI();
+        return;
+      }
 
       activeVerifyQuestId = questId;
       document.getElementById('verify-quest-title').textContent = quest.title;
@@ -1256,6 +1315,12 @@
 
       const quest = appState.quests.find(q => q.id === activeVerifyQuestId);
       if (!quest) return;
+      if (isQuestExpired(quest)) {
+        closeVerifyModal();
+        renderUI();
+        showToast('Quest ini sudah lewat waktu, jadi belum bisa di-ACC.', '⌛');
+        return;
+      }
 
       const inputEl = document.getElementById('verify-code-input');
       const errorEl = document.getElementById('verify-error-msg');
@@ -1271,7 +1336,7 @@
         closeVerifyModal();
         renderUI();
 
-        const isAllCleared = appState.quests.every(q => q.completed);
+        const isAllCleared = getCountedQuests().every(q => q.completed);
         GachaAudio.playApproveChime();
         GachaAudio.playGachaReveal(isAllCleared);
         launchConfetti(isAllCleared ? 80 : 48);
@@ -1455,11 +1520,18 @@
      */
     function renderUI() {
       const name = CONFIG.playerName || 'Wulwul';
-      const totalQuests = appState.quests.length;
-      const clearedQuests = appState.quests.filter(q => q.completed).length;
+      const nowMs = Date.now();
+      const countedQuests = getCountedQuests();
+      const totalQuests = countedQuests.length;
+      const clearedQuests = countedQuests.filter(q => q.completed).length;
+      const expiredCount = countedQuests.filter(q => isQuestExpired(q, nowMs)).length;
+      const activeOpenCount = totalQuests - clearedQuests - expiredCount;
+      const expiredNote = expiredCount > 0
+        ? ` <span class="text-rose-300">(${expiredCount} quest sudah lewat waktu, jadi rank tertinggi tertahan dulu. Tunggu kabar dari Guild Master ya ✨)</span>`
+        : '';
 
-      const maxXP = appState.quests.reduce((sum, q) => sum + q.xp, 0);
-      const currentXP = appState.quests.filter(q => q.completed).reduce((sum, q) => sum + q.xp, 0);
+      const maxXP = countedQuests.reduce((sum, q) => sum + q.xp, 0);
+      const currentXP = countedQuests.filter(q => q.completed).reduce((sum, q) => sum + q.xp, 0);
       const progressPct = maxXP > 0 ? Math.round((currentXP / maxXP) * 100) : 0;
       const isAllCleared = totalQuests > 0 && clearedQuests === totalQuests;
 
@@ -1508,27 +1580,34 @@
         titleEl.className = 'text-xs font-semibold text-sky-300 bg-sky-400/15 border border-sky-400/30 px-2.5 py-0.5 rounded-full';
         levelPillEl.textContent = `LV. ${1 + clearedQuests}`;
         levelUpBanner.classList.add('hidden');
-        statusNoteText.innerHTML = `Keren banget <strong class="text-sky-300">${escapeHTML(name)}</strong>! Tinggal <strong class="text-[#f5c84c]">${totalQuests - clearedQuests} quest lagi</strong> untuk membuka rank tertinggi <em>Sweet Promise Keeper</em> 🥰`;
+        statusNoteText.innerHTML = activeOpenCount > 0
+          ? `Keren banget <strong class="text-sky-300">${escapeHTML(name)}</strong>! Tinggal <strong class="text-[#f5c84c]">${activeOpenCount} quest lagi</strong> untuk membuka rank tertinggi <em>Sweet Promise Keeper</em> 🥰${expiredNote}`
+          : `Keren banget <strong class="text-sky-300">${escapeHTML(name)}</strong>! Semua quest yang masih aktif sudah beres 🥰${expiredNote}`;
       } else {
         titleEl.textContent = 'Co-Op Partner';
         titleEl.className = 'text-xs font-semibold text-rose-300 bg-rose-400/10 border border-rose-400/25 px-2.5 py-0.5 rounded-full';
         levelPillEl.textContent = 'LV. 1';
         levelUpBanner.classList.add('hidden');
-        statusNoteText.innerHTML = `Hai <strong class="text-sky-300">${escapeHTML(name)}</strong>! Ada <strong class="text-[#f5c84c]">${totalQuests} SSR Quest spesial</strong> dengan hadiah spesial yang sudah siap kamu klaim. Selesaikan syaratnya lalu minta <strong>Kata Rahasia ACC</strong> dari Guild Master ya ✨`;
+        statusNoteText.innerHTML = `Hai <strong class="text-sky-300">${escapeHTML(name)}</strong>! Ada <strong class="text-[#f5c84c]">${totalQuests} SSR Quest spesial</strong> dengan hadiah spesial yang sudah siap kamu klaim. Selesaikan syaratnya lalu minta <strong>Kata Rahasia ACC</strong> dari Guild Master ya ✨${expiredNote}`;
       }
 
       // Render Kartu Quest
       const listContainer = document.getElementById('quest-list');
       listContainer.innerHTML = '';
 
-      appState.quests.forEach((quest) => {
+      countedQuests.forEach((quest) => {
+        const isExpired = isQuestExpired(quest, nowMs);
+        const timeLeft = getTimeLeftInfo(quest, nowMs);
         const allSubtasksDone = quest.subtasks.every(s => s.done);
         const hasPhoto = Boolean(quest.photoDataUrl);
         const photoRequirementMet = quest.requiresPhoto ? hasPhoto : true;
-        const readyForApproval = allSubtasksDone && photoRequirementMet && !quest.completed;
+        const readyForApproval = allSubtasksDone && photoRequirementMet && !quest.completed && !isExpired;
+        const isLocked = quest.completed || isExpired;
 
         let lockHintText = '';
-        if (!readyForApproval && !quest.completed) {
+        if (isExpired) {
+          lockHintText = `Waktunya sudah habis di ${escapeHTML(quest.expiresLabel || 'batas waktu')}. Tunggu kabar dari Guild Master ya ✨`;
+        } else if (!readyForApproval && !quest.completed) {
           if (quest.requiresPhoto && !hasPhoto && !allSubtasksDone) {
             lockHintText = 'Centang checklist & upload foto bukti dulu ya ✨';
           } else if (quest.requiresPhoto && !hasPhoto) {
@@ -1542,7 +1621,9 @@
         card.className = `gacha-panel rounded-2xl p-5 shadow-gacha-card transition-all duration-300 ${
           quest.completed
             ? 'border-emerald-400/45 bg-emerald-950/10'
-            : readyForApproval
+            : isExpired
+              ? 'border-rose-400/30 opacity-75 grayscale-[35%]'
+              : readyForApproval
               ? 'border-sky-400/45 shadow-cyan-glow'
               : 'hover:border-[#f5c84c]/40'
         }`;
@@ -1553,6 +1634,15 @@
             <div class="pointer-events-none select-none absolute top-4 right-4 z-20 animate-gacha-stamp">
               <div class="px-3 py-1 rounded-lg border-2 border-emerald-400 bg-slate-950/90 text-emerald-300 font-mono text-[11px] font-extrabold tracking-widest uppercase shadow-lg">
                 ✦ ACC DISETUJUI! ✦
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- EXPIRED STAMP OVERLAY -->
+          ${isExpired ? `
+            <div class="pointer-events-none select-none absolute top-4 right-4 z-20 animate-gacha-stamp">
+              <div class="px-3 py-1 rounded-lg border-2 border-rose-400 bg-slate-950/90 text-rose-300 font-mono text-[11px] font-extrabold tracking-widest uppercase shadow-lg">
+                ⌛ EXPIRED ⌛
               </div>
             </div>
           ` : ''}
@@ -1574,6 +1664,20 @@
                 ${readyForApproval ? `
                   <span class="text-[10px] font-mono font-bold text-[#f5c84c] bg-[#f5c84c]/15 border border-[#f5c84c]/35 px-2 py-0.5 rounded-md animate-pulse">
                     ⏳ Menunggu ACC Guild Master
+                  </span>
+                ` : ''}
+                ${timeLeft ? `
+                  <span title="Batas: ${escapeHTML(quest.expiresLabel || '')}" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                    timeLeft.urgent
+                      ? 'text-rose-300 bg-rose-500/15 border border-rose-400/40 animate-pulse'
+                      : 'text-amber-200 bg-amber-400/10 border border-amber-300/30'
+                  }">
+                    ⏳ ${timeLeft.label}
+                  </span>
+                ` : ''}
+                ${isExpired ? `
+                  <span class="text-[10px] font-mono font-bold text-rose-300 bg-rose-500/15 border border-rose-400/40 px-2 py-0.5 rounded-md">
+                    ⌛ Lewat Waktu
                   </span>
                 ` : ''}
               </div>
@@ -1602,6 +1706,10 @@
                 ${quest.completed ? `
                   <span class="font-mono text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/35 px-1.5 py-0.2 rounded">
                     TERBUKA
+                  </span>
+                ` : isExpired ? `
+                  <span class="font-mono text-[10px] font-bold text-rose-300 bg-rose-500/15 border border-rose-400/35 px-1.5 py-0.2 rounded">
+                    TERKUNCI
                   </span>
                 ` : ''}
               </div>
@@ -1632,7 +1740,7 @@
                       data-quest-id="${quest.id}"
                       data-sub-id="${sub.id}"
                       ${sub.done ? 'checked' : ''}
-                      ${quest.completed ? 'disabled' : ''}
+                      ${isLocked ? 'disabled' : ''}
                       class="w-4 h-4 rounded accent-sky-400 cursor-pointer shrink-0" />
                     <span class="text-xs sm:text-sm ${sub.done ? 'line-through text-slate-500' : 'text-slate-200'}">
                       ${escapeHTML(sub.text)}
@@ -1659,7 +1767,7 @@
                 `}
               </div>
 
-              ${!hasPhoto ? `
+              ${!hasPhoto && !isExpired ? `
                 <!-- Interactive Upload Dropzone -->
                 <label class="group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-sky-400/35 hover:border-sky-400/75 bg-[#080b13]/55 hover:bg-sky-400/[0.06] transition cursor-pointer text-center">
                   <div class="w-10 h-10 rounded-full bg-sky-400/15 text-sky-300 flex items-center justify-center group-hover:scale-105 transition">
@@ -1687,7 +1795,7 @@
                       <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-amber-200">
                         <span>✦</span> ${escapeHTML(quest.photoCaption || 'Memory Captured')}
                       </span>
-                      ${!quest.completed ? `
+                      ${!isLocked ? `
                         <div class="flex items-center gap-1.5">
                           <label class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-[11px] font-semibold text-sky-300 cursor-pointer transition">
                             Ganti Foto
@@ -1742,7 +1850,7 @@
               <button type="button"
                 disabled
                 class="w-full py-3 px-5 rounded-xl bg-slate-800/85 text-slate-500 border border-white/[0.06] font-sans text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-not-allowed">
-                <span>🔒 Verifikasi Guild Master</span>
+                <span>${isExpired ? '⌛ Quest Sudah Lewat Waktu' : '🔒 Verifikasi Guild Master'}</span>
               </button>
               ${lockHintText ? `
                 <span class="text-[11px] text-rose-300/90 text-center">
@@ -1798,6 +1906,10 @@
         const subId = e.target.getAttribute('data-sub-id');
         const quest = appState.quests.find(q => q.id === questId);
         if (!quest) return;
+        if (quest.completed || isQuestExpired(quest)) {
+          renderUI();
+          return;
+        }
 
         const sub = quest.subtasks.find(s => s.id === subId);
         if (sub) {
@@ -1816,6 +1928,10 @@
 
         const quest = appState.quests.find(q => q.id === questId);
         if (!quest) return;
+        if (quest.completed || isQuestExpired(quest)) {
+          renderUI();
+          return;
+        }
 
         try {
           showToast('Menyiapkan foto bukti...', '📸');
@@ -1871,7 +1987,7 @@
         const quest = appState.quests.find(q => q.id === questId);
         if (quest) {
           GachaAudio.playApproveChime();
-          const isAllCleared = appState.quests.every(q => q.completed);
+          const isAllCleared = getCountedQuests().every(q => q.completed);
           openGachaRevealModal(quest, isAllCleared);
         }
       }
@@ -1883,10 +1999,17 @@
     document.getElementById('btn-send-wa').addEventListener('click', () => {
       GachaAudio.playTap();
       const playerName = CONFIG.playerName || 'Wulwul';
-      const total = appState.quests.length;
-      const cleared = appState.quests.filter(q => q.completed);
-      const pending = appState.quests.filter(q => !q.completed);
-      const maxXP = appState.quests.reduce((s, q) => s + q.xp, 0);
+      const countedQuests = getCountedQuests();
+      const total = countedQuests.length;
+      const cleared = countedQuests.filter(q => q.completed);
+      const pending = countedQuests.filter(q => !q.completed);
+      const maxXP = countedQuests.reduce((s, q) => s + q.xp, 0);
+      const pendingNote = (q, waitingText) => {
+        if (isQuestExpired(q)) return ' _(Expired)_';
+        const allDone = q.subtasks.every(s => s.done) && (q.requiresPhoto ? Boolean(q.photoDataUrl) : true);
+        if (allDone) return waitingText;
+        return q.expiresLabel ? ` _(Batas: ${q.expiresLabel})_` : '';
+      };
       const currentXP = cleared.reduce((s, q) => s + q.xp, 0);
       const pct = maxXP > 0 ? Math.round((currentXP / maxXP) * 100) : 0;
       const currentRank = cleared.length === total && total > 0
@@ -1916,8 +2039,7 @@
         lines.push('');
         lines.push(`⏳ *Sisa Quest Berikutnya:*`);
         pending.forEach((q, idx) => {
-          const allDone = q.subtasks.every(s => s.done) && (q.requiresPhoto ? Boolean(q.photoDataUrl) : true);
-          const statusNote = allDone ? ' _(Menunggu ACC Guild Master)_' : '';
+          const statusNote = pendingNote(q, ' _(Menunggu ACC Guild Master)_');
           lines.push(`${idx + 1}. ⬜ ${q.title}${statusNote}`);
         });
         lines.push('');
@@ -1925,8 +2047,7 @@
       } else {
         lines.push(`📜 *Daftar SSR Quest Aktif:*`);
         pending.forEach((q, idx) => {
-          const allDone = q.subtasks.every(s => s.done) && (q.requiresPhoto ? Boolean(q.photoDataUrl) : true);
-          const statusNote = allDone ? ' _(Menunggu Kata Rahasia ACC)_' : '';
+          const statusNote = pendingNote(q, ' _(Menunggu Kata Rahasia ACC)_');
           lines.push(`${idx + 1}. ⬜ *${q.title}*${statusNote}`);
           lines.push(`   🎁 Hadiah: _${q.rewardTitle}_`);
         });
@@ -1991,6 +2112,25 @@
       renderUI();
       if (openSetup) {
         openSetupModal();
+      }
+
+      // Segarkan hitung mundur & status expired tiap menit, dan saat tab dibuka lagi
+      if (appState.quests.some(q => q.expiresAt)) {
+        const expirySignature = () => appState.quests.map(q => {
+          const info = getTimeLeftInfo(q);
+          return `${q.id}:${q.completed}:${isQuestExpired(q)}:${info ? info.label + info.urgent : ''}`;
+        }).join('|');
+        let lastExpirySignature = expirySignature();
+        const refreshIfChanged = () => {
+          if (document.hidden) return;
+          const sig = expirySignature();
+          if (sig !== lastExpirySignature) {
+            lastExpirySignature = sig;
+            renderUI();
+          }
+        };
+        setInterval(refreshIfChanged, 60 * 1000);
+        document.addEventListener('visibilitychange', refreshIfChanged);
       }
     }
 
